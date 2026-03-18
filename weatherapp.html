@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Weather App (Simple)</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#f3f6fb;margin:0}
+    .card{background:white;padding:20px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,0.06);width:340px}
+    h2{margin:0 0 12px;font-size:18px}
+    input{width:100%;padding:10px;margin-bottom:10px;border:1px solid #ddd;border-radius:4px}
+    button{width:100%;padding:10px;border:none;border-radius:4px;cursor:pointer}
+    .result{margin-top:12px}
+    .muted{color:#666;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Weather App (Simple)</h2>
+    <input id="city" placeholder="Enter city (e.g. Surat)" />
+    <button id="getBtn">Get Weather</button>
+    <div class="result" id="result"></div>
+    <p class="muted">Note: This demo uses a free public API (wttr.in). No API key needed.</p>
+  </div>
+
+<script>
+const btn = document.getElementById('getBtn');
+const cityEl = document.getElementById('city');
+const result = document.getElementById('result');
+
+btn.addEventListener('click', async () => {
+  const city = cityEl.value.trim();
+  if (!city) { result.innerHTML = '<span style="color:#c00">Please enter a city.</span>'; return }
+  result.innerHTML = 'Loading...';
+  try {
+    const res = await fetch(`https://wttr.in/${encodeURIComponent(city)}?format=j1`);
+    if (!res.ok) throw new Error('Network response not ok');
+    const data = await res.json();
+    const current = data.current_condition && data.current_condition[0];
+    const area = data.nearest_area && data.nearest_area[0] && data.nearest_area[0].areaName[0].value;
+    if (!current) { result.innerHTML = 'No weather data found.'; return }
+
+    const tempC = current.temp_C;
+    const feelsLike = current.FeelsLikeC;
+    const desc = current.weatherDesc[0].value;
+    const humidity = current.humidity;
+    const wind = current.windspeedKmph;
+
+    result.innerHTML = `
+      <strong>${area || city}</strong><br>
+      ${desc} · ${tempC}°C (Feels like ${feelsLike}°C)<br>
+      Humidity: ${humidity}% · Wind: ${wind} km/h
+    `;
+  } catch (err) {
+    console.error(err);
+    result.innerHTML = '<span style="color:#c00">Failed to fetch weather. Try again.</span>';
+  }
+});
+</script>
+</body>
+</html>
